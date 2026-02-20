@@ -1,0 +1,24 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}{{ Title }}{% endblock %}
+
+{% block header_title %}
+<div class="subtitle-banner">
+    <h2>{{ subTitle }}</h2>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="product-grid">
+    {% for product in products %}
+    <div class="product-card">
+        <img src="https://picsum.photos/seed/{{ product.id }}/400/300" alt="{{ product.name }}">
+        <div class="card-body">
+            <a href="{% url 'product_show' id=product.id %}">{{ product.name }}</a>
+        </div>
+    </div>
+    {% empty %}
+    <p>No products found.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'pages/base.html' %}
+{% block title %} {{ title }} {% endblock %}
+
+{% block header_title %}
+<div class="subtitle-banner">
+    <h2>A Laravel EAFIT App</h2>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 2rem 0;">
+    <h4 style="margin-bottom: 1rem; font-weight: 600;">Create product</h4>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div style="margin-bottom: .75rem;">
+            <input type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}"
+                value="{{ field.value|default:'' }}" placeholder="{{ field.label }}"
+                style="width: 100%; padding: .5rem .75rem; border: 2px solid #bee5eb; border-radius: 6px; font-size: .95rem; outline: none; transition: border-color .2s;"
+                onfocus="this.style.borderColor='#1abc9c'" onblur="this.style.borderColor='#bee5eb'">
+            {% for error in field.errors %}
+            <p style="color: red; font-size: .85rem; margin-top: .25rem;">{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit"
+            style="background: #1abc9c; color: #fff; border: none; padding: .45rem 1.5rem; border-radius: 6px; font-size: .9rem; font-weight: 600; cursor: pointer; transition: background .2s;"
+            onmouseover="this.style.background='#16a085'" onmouseout="this.style.background='#1abc9c'">
+            Send
+        </button>
+    </form>
+</div>
+{% endblock %}
