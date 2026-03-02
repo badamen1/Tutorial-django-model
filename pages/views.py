@@ -6,6 +6,9 @@ from django.urls import reverse
 from django import forms
 from django.core.exceptions import ValidationError
 from .models import Product
+from .utils import ImageLocalStorage
+
+
 # Create your views here.
 class ProductIndexView(ListView):
     template_name = 'products/index.html'
@@ -15,6 +18,8 @@ class ProductIndexView(ListView):
         viewData['subTitle']= 'List of products'
         viewData['products']= Product.objects.all()
         return render(request, self.template_name, viewData)
+
+# Show product details
 class ProductShowView(View):
     template_name = 'products/show.html'
     def get(self, request, id):
@@ -35,6 +40,8 @@ class ProductShowView(View):
         viewData["product"] = product
 
         return render(request, self.template_name, viewData) 
+
+# List products
 class ProductListView(ListView):
     model = Product
     template_name = 'product_list.html'
@@ -46,6 +53,7 @@ class ProductListView(ListView):
         context['subtitle'] = 'List of products'
         return context 
 
+# Create product
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
@@ -55,8 +63,10 @@ class ProductForm(forms.ModelForm):
         if price is not None and price <= 0:
             raise ValidationError("Price must be greater than zero")
         return price
+
 class ProductCreateView(View):
     template_name = 'products/create.html'
+
     def get(self, request):
         form = ProductForm()
         viewData = {}
@@ -64,6 +74,7 @@ class ProductCreateView(View):
         viewData["form"] = form
         return render(request, self.template_name, viewData)
 
+# Create product
     def post(self, request):
         form = ProductForm(request.POST)
         if form.is_valid():
@@ -74,3 +85,105 @@ class ProductCreateView(View):
             viewData["title"] = "Create product"
             viewData["form"] = form
             return render(request, self.template_name, viewData)
+
+# Cart
+
+class CartView(View):
+    template_name = 'cart/index.html'
+    def get(self, request):
+
+        # Simulated database for products
+
+        products = {}
+
+        products[121] = {'name': 'Tv samsung', 'price': '1000'}
+
+        products[11] = {'name': 'Iphone', 'price': '2000'}
+
+
+        # Get cart products from session
+
+        cart_products = {}
+
+        cart_product_data = request.session.get('cart_product_data', {})
+
+
+        for key, product in products.items():
+
+            if str(key) in cart_product_data.keys():
+                cart_products[key] = product
+
+
+        # Prepare data for the view
+
+        view_data = {
+
+            'title': 'Cart - Online Store',
+
+            'subtitle': 'Shopping Cart',
+
+            'products': products,
+
+            'cart_products': cart_products
+
+}
+
+
+        return render(request, self.template_name, view_data)
+
+    def post(self, request, product_id):
+
+        # Get cart products from session and add the new product
+
+        cart_product_data = request.session.get('cart_product_data', {})
+
+        cart_product_data[product_id] = product_id
+
+        request.session['cart_product_data'] = cart_product_data
+
+        return redirect('cart_index')
+
+
+
+class CartRemoveAllView(View):
+    def post(self, request):
+
+        # Remove all products from cart in session
+
+        if 'cart_product_data' in request.session:
+            del request.session['cart_product_data']
+
+        return redirect('cart_index')
+
+def ImageViewFactory(image_storage):
+    class ImageView(View):
+        template_name = 'images/index.html'
+
+        def get(self, request):
+
+            image_url = request.session.get('image_url', '')
+
+            return render(request, self.template_name, {'image_url': image_url})
+
+        def post(self, request):
+
+            image_url = image_storage.store(request)
+
+            request.session['image_url'] = image_url
+
+            return redirect('image_index')
+
+    return ImageView
+class ImageViewNoDI(View):
+
+    template_name = 'imagesnotdi/index.html'
+
+    def get(self, request):
+        image_url = request.session.get('image_url', '')
+        return render(request, self.template_name, {'image_url': image_url})
+
+    def post(self, request):
+        image_storage = ImageLocalStorage()
+        image_url = image_storage.store(request)
+        request.session['image_url'] = image_url
+        return redirect('imagenodi_index')
